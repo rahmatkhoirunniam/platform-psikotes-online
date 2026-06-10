@@ -63,7 +63,7 @@ graph TD
 | **Manajemen Soal** | Bank Soal, Upload Excel/CSV, Input Manual | ✓ | - | - | Pengisian soal ke dalam Alat Tes |
 | **Manajemen Paket** | Setup Paket Tes, Kombinasi Ujian | ✓ | - | - | Menggabungkan beberapa alat tes |
 | **Manajemen Project** | Buat Project, Atur Jadwal, Atur Proctoring | - | ✓ | - | Klien membuat project asesmen sendiri |
-| **Manajemen Peserta** | Tambah Peserta, Distribusi Kode Project, Unduh Hasil | - | ✓ | - | Mengelola peserta dan menyebarkan kode ujian |
+| **Manajemen Peserta** | Daftar Peserta, Distribusi Kode Project, Unduh Hasil | - | ✓ | - | Memantau peserta dan menyebarkan kode ujian |
 | **Ruang Ujian** | Verifikasi Kamera, Mulai Tes, Lembar Jawaban | - | - | ✓ | Halaman khusus peserta (Terkunci/Proctoring) |
 | **Profil & Donasi** | Pengaturan Akun, Info Donasi | ✓ | ✓ | - | Informasi kontribusi & detail profil |
 
@@ -80,7 +80,7 @@ graph TD
     *   *Tambah Klien*: Form pembuatan username, password, limit kuota peserta, dan status donasi (klien tipe donatur/pro-bono).
     *   *Log Aktivitas Klien*: Catatan aktivitas penting klien.
 3.  **Manajemen Alat Tes (Test Builder)**
-    *   *Daftar Alat Tes*: Menampilkan daftar alat tes yang telah dikonstruksi (misal: IST, Kraepelin, DISC, CFIT, dll).
+    *   *Daftar Alat Tes*: Menampilkan daftar alat tes standar yang telah dikonstruksi (misal: Tes Kemampuan Kognitif, Tes Kepribadian/Skala Likert, dll).
     *   *Buat Alat Tes*: Form nama tes, deskripsi, petunjuk pengerjaan.
     *   *Parameter & Skoring*: Pengaturan bobot nilai, kategori hasil (misal: Rendah, Sedang, Tinggi), rumus konversi skor mentah ke norma alat tes.
 4.  **Manajemen Soal**
@@ -89,7 +89,7 @@ graph TD
     *   *Import Soal (CSV/Excel)*: Unggah massal dengan format template yang disediakan.
     *   *Pengaturan Detail Soal*: Konfigurasi detail tiap soal yang meliputi **tipe soal** (pilihan ganda, esai, skala psikologi), **jenis skoring** (bobot nilai per opsi jawaban), **pengelompokan soal** (kategori/sub-tes), serta **batas waktu pengerjaan** (bisa diatur per sub-tes atau per butir soal).
 5.  **Manajemen Paket Tes**
-    *   *Daftar Paket*: Menggabungkan beberapa alat tes (contoh: "Paket Staff Admin" berisi CFIT + DISC).
+    *   *Daftar Paket*: Menggabungkan beberapa alat tes (contoh: "Paket Staff Admin" berisi Tes Kognitif + Tes Kepribadian).
     *   *Buat Paket*: Menentukan urutan pengerjaan alat tes dalam paket tersebut.
 6.  **Pengaturan Sistem (System Settings)**
     *   *Profil Admin*: Ubah password dan detail admin.
@@ -111,15 +111,14 @@ graph TD
         *   Toggle Force Fullscreen (Wajib Fullscreen / Tidak).
         *   Toggle Batas Toleransi Keluar Tab (Jumlah maksimal pelanggaran sebelum tes otomatis terkunci).
 3.  **Manajemen Peserta**
-    *   *Daftar Peserta*: Pencarian peserta berdasarkan project.
-    *   *Tambah/Import Peserta*: Input manual atau import data peserta (opsional jika ingin mendaftarkan terlebih dahulu).
-    *   *Kode & Link Project*: Menyediakan Kode Project atau tautan pendaftaran project agar peserta mandiri dapat bergabung ke dalam project tersebut.
+    *   *Daftar Peserta*: Pencarian dan pemantauan peserta yang terdaftar pada project.
+    *   *Kode & Link Project*: Menyediakan Kode Project atau tautan pendaftaran project agar peserta dapat bergabung ke dalam project tersebut secara mandiri.
 4.  **Laporan & Hasil (Reporting)**
     *   *Hasil Tes*: Menampilkan skor psikogram peserta yang telah selesai.
     *   *Unduh Data*: Ekspor data peserta dan hasil analisis psikotes ke dalam file Excel (.xlsx) yang dapat disaring (filter) berdasarkan Project, Waktu Ujian, Status Kelulusan, atau Status Kecurangan.
     *   *Proctoring Logs*: Melihat bukti foto tangkapan kamera/webcam peserta serta log pelanggaran (misalnya: "Meninggalkan tab sebanyak 3 kali").
 5.  **Informasi Donasi / Pro Bono**
-    *   *Log Kontribusi*: Halaman transparan untuk donasi operasional web (karena sistem bersifat pro-bono/donasi untuk mendukung keberlanjutan server).
+    *   *Log Kontribusi*: Halaman transparan untuk menampilkan nomor rekening/QRIS dan form konfirmasi donasi (unggah bukti transfer manual) untuk diverifikasi oleh Master Admin guna mendukung operasional web.
 
 ---
 
@@ -212,13 +211,15 @@ Untuk memenuhi kriteria keamanan ketat yang diminta, sistem front-end peserta ak
 1.  **Otomatis Full Screen (Fullscreen API)**
     *   Menggunakan `document.documentElement.requestFullscreen()`.
     *   Jika peserta mencoba keluar dari mode fullscreen (menekan tombol `Esc`), sistem akan langsung memunculkan dialog peringatan besar di tengah layar dan menghentikan sementara timer pengerjaan (atau mencatatnya sebagai pelanggaran). Tes hanya bisa dilanjutkan setelah masuk ke mode fullscreen kembali.
+    *   *Pengecualian iOS (iPhone)*: Safari di iPhone tidak mendukung Fullscreen API untuk elemen HTML selain video. Sistem akan mendeteksi perangkat iOS (iPhone) dan melewatkan (*bypass*) paksaan fullscreen agar peserta tidak terblokir. Sebagai gantinya, pengawasan difokuskan pada deteksi perpindahan tab dan kamera.
 2.  **Anti Ganti Tab / Anti Minimize (Page Visibility API & Window Focus Events)**
     *   Mendeteksi jika tab tidak aktif menggunakan event listener `visibilitychange` (melalui `document.visibilityState === 'hidden'`) serta event `window.onblur`.
-    *   Setiap kali peserta berpindah tab, membuka aplikasi lain, atau meminimize browser, sistem mencatat waktu kejadian dan mengambil screenshot dari kamera depan.
+    *   Setiap kali peserta berpindah tab, membuka aplikasi lain, atau meminimize browser, sistem mencatat waktu kejadian pelanggaran.
     *   Sistem memberikan batas toleransi (misal: maksimal 3 kali ganti tab). Jika melebihi batas, ujian otomatis ditutup (*auto-submit*) dan status peserta ditandai sebagai "Dicurigai Curang" pada dashboard klien.
 3.  **Kamera Depan Menyala (MediaDevices API / WebRTC)**
     *   Mengakses kamera depan menggunakan `navigator.mediaDevices.getUserMedia({ video: true })`.
-    *   Foto tangkapan layar (snapshot) diambil secara acak setiap beberapa menit sekali, atau dipicu langsung oleh aktivitas mencurigakan (seperti saat mendeteksi event ganti tab). Foto-foto ini dikompresi dan disimpan di server untuk diverifikasi oleh Klien pasca-ujian.
+    *   Foto tangkapan layar (snapshot) diambil secara acak setiap beberapa menit sekali selama ujian berlangsung.
+    *   *Penanganan Foto Pelanggaran*: Karena keterbatasan OS mobile yang menghentikan akses kamera di latar belakang ketika tab tidak aktif, pengambilan foto pelanggaran (saat ganti tab) akan dipicu **segera setelah** peserta kembali membuka tab ujian (ketika status terdeteksi kembali menjadi `visible`). Foto-foto ini dikompresi dan disimpan di server untuk diverifikasi oleh Klien pasca-ujian.
 
 ---
 

@@ -1,6 +1,6 @@
 # Rencana & Timeline Pengembangan: Platform Psikotes Online
 
-Timeline ini disusun berdasarkan analisis kebutuhan di [analisis_sistem.md](file:///d:/Project/Platform%20psikotes%20online/analisis_sistem.md) dan diagram alur di [diagram.md](file:///d:/Project/Platform%20psikotes%20online/diagram.md). Proyek ini direncanakan selesai dalam **6 Minggu** dengan pembagian kerja secara terstruktur.
+Timeline ini disusun berdasarkan analisis kebutuhan di [analisis_sistem.md](./analisis_sistem.md) dan diagram alur di [diagram.md](./diagram.md). Proyek ini direncanakan selesai dalam **6 Minggu** dengan pembagian kerja secara terstruktur.
 
 ---
 
@@ -62,7 +62,6 @@ Timeline ini disusun berdasarkan analisis kebutuhan di [analisis_sistem.md](file
   - Pemilihan paket tes yang disediakan oleh Master Admin.
   - **Setting Detail Proctoring**: Toggle kamera wajib, force fullscreen, dan batas toleransi keluar tab.
 - [ ] **Manajemen & Distribusi Peserta**:
-  - Fitur import/tambah peserta (opsional).
   - Generate/Distribusi **Kode Project** atau **Link Pendaftaran Project** bagi peserta mandiri untuk bergabung ke ujian.
 - [ ] **Laporan & Export Data**:
   - Halaman hasil ujian peserta berupa skor akhir dan psikogram.
